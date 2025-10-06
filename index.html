@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navalhanma - Batalha Naval</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .player-section, .computer-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            color: #4ecdc4;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            gap: 2px;
+            width: 400px;
+            height: 400px;
+            background-color: rgba(0, 0, 50, 0.3);
+            border: 2px solid #4ecdc4;
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .cell {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .cell.ship {
+            background-color: #4a5568;
+        }
+
+        .cell.hit {
+            background-color: #e53e3e;
+            animation: hitAnimation 0.3s ease;
+        }
+
+        .cell.miss {
+            background-color: #63b3ed;
+        }
+
+        .cell.ship.hit {
+            background-color: #e53e3e;
+            position: relative;
+        }
+
+        .cell.ship.hit::after {
+            content: "💥";
+            font-size: 1.2rem;
+        }
+
+        .cell.miss::after {
+            content: "●";
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+        }
+
+        @keyframes hitAnimation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:disabled {
+            background: #718096;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .game-info {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .status {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #4ecdc4;
+            min-height: 32px;
+        }
+
+        .ships-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .ship-type {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .ship-cell {
+            width: 20px;
+            height: 20px;
+            background-color: #4a5568;
+            border-radius: 3px;
+        }
+
+        .ship-cell.destroyed {
+            background-color: #e53e3e;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .instructions h2 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .instructions ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instructions li:before {
+            content: "➜";
+            position: absolute;
+            left: 0;
+            color: #ff6b6b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        .modal p {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .grid {
+                width: 320px;
+                height: 320px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Navalhanma</h1>
+            <p class="subtitle">Batalha Naval Estratégica - Afunde a frota inimiga!</p>
+        </header>
+
+        <div class="game-area">
+            <div class="player-section">
+                <h2 class="section-title">Seu Campo de Batalha</h2>
+                <div class="grid" id="player-grid"></div>
+            </div>
+
+            <div class="computer-section">
+                <h2 class="section-title">Campo Inimigo</h2>
+                <div class="grid" id="computer-grid"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="start-btn">Iniciar Jogo</button>
+            <button id="reset-btn" disabled>Reiniciar</button>
+            <button id="auto-place-btn">Posicionar Automaticamente</button>
+        </div>
+
+        <div class="game-info">
+            <div class="status" id="game-status">Clique em "Iniciar Jogo" para começar</div>
+            <div class="ships-info" id="ships-info">
+                <!-- Será preenchido via JavaScript -->
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>Como Jogar</h2>
+            <ul>
+                <li>Clique em "Iniciar Jogo" para começar uma nova partida</li>
+                <li>Use "Posicionar Automaticamente" para organizar seus navios rapidamente</li>
+                <li>Clique no campo inimigo para atacar suas posições</li>
+                <li>Afunde todos os navios inimigos antes que ele afunde os seus</li>
+                <li>Navios: Porta-aviões (5), Couraçado (4), Cruzador (3), Submarino (3), Destroyer (2)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal" id="game-over-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Fim de Jogo</h2>
+            <p id="modal-message">Parabéns! Você venceu a batalha naval!</p>
+            <button id="play-again-btn">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos do DOM
+            const playerGrid = document.getElementById('player-grid');
+            const computerGrid = document.getElementById('computer-grid');
+            const startBtn = document.getElementById('start-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const autoPlaceBtn = document.getElementById('auto-place-btn');
+            const gameStatus = document.getElementById('game-status');
+            const shipsInfo = document.getElementById('ships-info');
+            const gameOverModal = document.getElementById('game-over-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const playAgainBtn = document.getElementById('play-again-btn');
+
+            // Configuração do jogo
+            const gridSize = 10;
+            const ships = [
+                { name: "Porta-aviões", size: 5, count: 1 },
+                { name: "Couraçado", size: 4, count: 1 },
+                { name: "Cruzador", size: 3, count: 1 },
+                { name: "Submarino", size: 3, count: 1 },
+                { name: "Destroyer", size: 2, count: 1 }
+            ];
+
+            let gameState = {
+                playerShips: [],
+                computerShips: [],
+                playerHits: [],
+                playerMisses: [],
+                computerHits: [],
+                computerMisses: [],
+                gameStarted: false,
+                playerTurn: true,
+                gameOver: false
+            };
+
+            // Inicialização do jogo
+            function initGame() {
+                createGrids();
+                updateShipsInfo();
+                gameStatus.textContent = "Posicione seus navios ou use 'Posicionar Automaticamente'";
+            }
+
+            // Criar as grades do jogo
+            function createGrids() {
+                playerGrid.innerHTML = '';
+                computerGrid.innerHTML = '';
+
+                for (let i = 0; i < gridSize * gridSize; i++) {
+                    const playerCell = document.createElement('div');
+                    playerCell.className = 'cell';
+                    playerCell.dataset.index = i;
+                    playerGrid.appendChild(playerCell);
+
+                    const computerCell = document.createElement('div');
+                    computerCell.className = 'cell';
+                    computerCell.dataset.index = i;
+                    computerGrid.appendChild(computerCell);
+                }
+            }
+
+            // Atualizar informações dos navios
+            function updateShipsInfo() {
+                shipsInfo.innerHTML = '';
+                
+                ships.forEach(ship => {
+                    const shipElement = document.createElement('div');
+                    shipElement.className = 'ship-type';
+                    
+                    for (let i = 0; i < ship.size; i++) {
+                        const shipCell = document.createElement('div');
+                        shipCell.className = 'ship-cell';
+                        shipElement.appendChild(shipCell);
+                    }
+                    
+                    const shipName = document.createElement('span');
+                    shipName.textContent = ship.name;
+                    shipElement.appendChild(shipName);
+                    
+                    shipsInfo.appendChild(shipElement);
+                });
+            }
+
+            // Posicionar navios automaticamente
+            function autoPlaceShips(grid, isPlayer = false) {
+                const shipsToPlace = [...ships];
+                const placedShips = [];
+                
+                shipsToPlace.forEach(ship => {
+                    for (let i = 0; i < ship.count; i++) {
+                        let placed = false;
+                        
+                        while (!placed) {
+                            const horizontal = Math.random() < 0.5;
+                            const row = Math.floor(Math.random() * gridSize);
+                            const col = Math.floor(Math.random() * gridSize);
+                            
+                            if (canPlaceShip(grid, row, col, ship.size, horizontal)) {
+                                placeShip(grid, row, col, ship.size, horizontal, ship.name, isPlayer);
+                                placedShips.push({
+                                    name: ship.name,
+                                    size: ship.size,
+                                    positions: getShipPositions(row, col, ship.size, horizontal)
+                                });
+                                placed = true;
+                            }
+                        }
+                    }
+                });
+                
+                return placedShips;
+            }
+
+            // Verificar se é possível posicionar um navio
+            function canPlaceShip(grid, row, col, size, horizontal) {
+                if (horizontal) {
+                    if (col + size > gridSize) return false;
+                    for (let i = 0; i < size; i++) {
+                        if (isShipAt(grid, row, col + i)) return false;
+                    }
+                } else {
+                    if (row + size > gridSize) return false;
+                    for (let i = 0; i < size; i++) {
+                        if (isShipAt(grid, row + i, col)) return false;
+                    }
+                }
+                return true;
+            }
+
+            // Verificar se há um navio em uma posição
+            function isShipAt(grid, row, col) {
+                const index = row * gridSize + col;
+                const cell = grid === 'player' ? 
+                    playerGrid.children[index] : 
+                    computerGrid.children[index];
+                return cell.classList.contains('ship');
+            }
+
+            // Obter posições de um navio
+            function getShipPositions(row, col, size, horizontal) {
+                const positions = [];
+                for (let i = 0; i < size; i++) {
+                    if (horizontal) {
+                        positions.push(row * gridSize + (col + i));
+                    } else {
+                        positions.push((row + i) * gridSize + col);
+                    }
+                }
+                return positions;
+            }
+
+            // Posicionar um navio na grade
+            function placeShip(grid, row, col, size, horizontal, shipName, isPlayer) {
+                const positions = getShipPositions(row, col, size, horizontal);
+                
+                positions.forEach(index => {
+                    const cell = grid === 'player' ? 
+                        playerGrid.children[index] : 
+                        computerGrid.children[index];
+                    
+                    cell.classList.add('ship');
+                    if (isPlayer) {
+                        cell.dataset.ship = shipName;
+                    }
+                });
+            }
+
+            // Iniciar o jogo
+            function startGame() {
+                if (gameState.gameStarted) return;
+                
+                // Verificar se o jogador posicionou todos os navios
+                const playerShipCells = document.querySelectorAll('#player-grid .cell.ship').length;
+                const requiredShips = ships.reduce((total, ship) => total + (ship.size * ship.count), 0);
+                
+                if (playerShipCells < requiredShips) {
+                    gameStatus.textContent = "Posicione todos os seus navios antes de iniciar!";
+                    return;
+                }
+                
+                gameState.gameStarted = true;
+                gameState.playerTurn = true;
+                gameState.computerShips = autoPlaceShips('computer');
+                
+                startBtn.disabled = true;
+                resetBtn.disabled = false;
+                autoPlaceBtn.disabled = true;
+                
+                gameStatus.textContent = "Sua vez! Ataque o campo inimigo!";
+                
+                // Adicionar event listeners para ataques
+                addComputerGridListeners();
+            }
+
+            // Adicionar listeners para o grid do computador
+            function addComputerGridListeners() {
+                const computerCells = computerGrid.querySelectorAll('.cell');
+                
+                computerCells.forEach(cell => {
+                    cell.addEventListener('click', () => {
+                        if (!gameState.playerTurn || gameState.gameOver) return;
+                        
+                        const index = parseInt(cell.dataset.index);
+                        
+                        if (gameState.playerHits.includes(index) || gameState.playerMisses.includes(index)) {
+                            return; // Já atacou esta célula
+                        }
+                        
+                        attackCell(index, 'player');
+                    });
+                });
+            }
+
+            // Realizar um ataque em uma célula
+            function attackCell(index, attacker) {
+                const isPlayerAttack = attacker === 'player';
+                const grid = isPlayerAttack ? computerGrid : playerGrid;
+                const cell = grid.children[index];
+                
+                // Verificar se acertou um navio
+                if (cell.classList.contains('ship')) {
+                    cell.classList.add('hit');
+                    
+                    if (isPlayerAttack) {
+                        gameState.playerHits.push(index);
+                        gameStatus.textContent = "Acertou! Sua vez novamente!";
+                    } else {
+                        gameState.computerHits.push(index);
+                        gameStatus.textContent = "O computador acertou seu navio!";
+                    }
+                    
+                    // Verificar se afundou um navio
+                    checkSunkShip(index, isPlayerAttack);
+                    
+                    // Verificar vitória
+                    if (checkWinCondition(isPlayerAttack ? 'player' : 'computer')) {
+                        endGame(isPlayerAttack ? 'player' : 'computer');
+                        return;
+                    }
+                    
+                    // Se foi um acerto, o mesmo jogador joga novamente
+                    if (isPlayerAttack) {
+                        // Jogador joga novamente após acerto
+                        setTimeout(computerTurn, 1000);
+                    } else {
+                        gameState.playerTurn = true;
+                    }
+                } else {
+                    // Errou o alvo
+                    cell.classList.add('miss');
+                    
+                    if (isPlayerAttack) {
+                        gameState.playerMisses.push(index);
+                        gameStatus.textContent = "Água! Vez do computador.";
+                        gameState.playerTurn = false;
+                        setTimeout(computerTurn, 1000);
+                    } else {
+                        gameState.computerMisses.push(index);
+                        gameStatus.textContent = "O computador errou! Sua vez!";
+                        gameState.playerTurn = true;
+                    }
+                }
+            }
+
+            // Turno do computador
+            function computerTurn() {
+                if (gameState.gameOver || gameState.playerTurn) return;
+                
+                let index;
+                let attempts = 0;
+                
+                // Estratégia simples da IA: atacar células adjacentes após um acerto
+                do {
+                    // Se há acertos recentes, tentar células adjacentes
+                    if (gameState.computerHits.length > 0 && attempts < 10) {
+                        const lastHit = gameState.computerHits[gameState.computerHits.length - 1];
+                        const adjacentCells = getAdjacentCells(lastHit);
+                        const validAdjacent = adjacentCells.filter(cell => 
+                            !gameState.computerHits.includes(cell) && 
+                            !gameState.computerMisses.includes(cell)
+                        );
+                        
+                        if (validAdjacent.length > 0) {
+                            index = validAdjacent[Math.floor(Math.random() * validAdjacent.length)];
+                        } else {
+                            index = Math.floor(Math.random() * gridSize * gridSize);
+                        }
+                    } else {
+                        index = Math.floor(Math.random() * gridSize * gridSize);
+                    }
+                    
+                    attempts++;
+                } while (
+                    (gameState.computerHits.includes(index) || 
+                     gameState.computerMisses.includes(index)) && 
+                    attempts < 50
+                );
+                
+                // Fallback: escolher qualquer célula não atacada
+                if (attempts >= 50) {
+                    const allCells = Array.from({length: gridSize * gridSize}, (_, i) => i);
+                    const availableCells = allCells.filter(i => 
+                        !gameState.computerHits.includes(i) && 
+                        !gameState.computerMisses.includes(i)
+                    );
+                    
+                    if (availableCells.length > 0) {
+                        index = availableCells[Math.floor(Math.random() * availableCells.length)];
+                    } else {
+                        // Todas as células foram atacadas (não deveria acontecer)
+                        return;
+                    }
+                }
+                
+                attackCell(index, 'computer');
+            }
+
+            // Obter células adjacentes
+            function getAdjacentCells(index) {
+                const row = Math.floor(index / gridSize);
+                const col = index % gridSize;
+                const adjacent = [];
+                
+                if (row > 0) adjacent.push(index - gridSize); // Cima
+                if (row < gridSize - 1) adjacent.push(index + gridSize); // Baixo
+                if (col > 0) adjacent.push(index - 1); // Esquerda
+                if (col < gridSize - 1) adjacent.push(index + 1); // Direita
+                
+                return adjacent;
+            }
+
+            // Verificar se um navio foi afundado
+            function checkSunkShip(index, isPlayerAttack) {
+                const ships = isPlayerAttack ? gameState.computerShips : gameState.playerShips;
+                const hits = isPlayerAttack ? gameState.playerHits : gameState.computerHits;
+                
+                for (const ship of ships) {
+                    if (ship.positions.includes(index)) {
+                        // Verificar se todas as posições do navio foram atingidas
+                        const isSunk = ship.positions.every(pos => hits.includes(pos));
+                        
+                        if (isSunk) {
+                            const shipName = isPlayerAttack ? 
+                                `Navio inimigo (${ship.name})` : 
+                                `Seu ${ship.name}`;
+                            
+                            gameStatus.textContent = `${shipName} afundou!`;
+                            
+                            // Atualizar visual dos navios afundados
+                            updateSunkShipDisplay(ship, isPlayerAttack);
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // Atualizar exibição de navio afundado
+            function updateSunkShipDisplay(ship, isPlayerAttack) {
+                // Encontrar o elemento do navio na informação de navios
+                const shipElements = shipsInfo.querySelectorAll('.ship-type');
+                let targetElement = null;
+                
+                for (const element of shipElements) {
+                    if (element.textContent.includes(ship.name)) {
+                        targetElement = element;
+                        break;
+                    }
+                }
+                
+                if (targetElement) {
+                    const shipCells = targetElement.querySelectorAll('.ship-cell');
+                    shipCells.forEach(cell => {
+                        cell.classList.add('destroyed');
+                    });
+                }
+            }
+
+            // Verificar condição de vitória
+            function checkWinCondition(winner) {
+                const ships = winner === 'player' ? gameState.computerShips : gameState.playerShips;
+                const hits = winner === 'player' ? gameState.playerHits : gameState.computerHits;
+                
+                for (const ship of ships) {
+                    const isSunk = ship.positions.every(pos => hits.includes(pos));
+                    if (!isSunk) return false;
+                }
+                
+                return true;
+            }
+
+            // Finalizar o jogo
+            function endGame(winner) {
+                gameState.gameOver = true;
+                gameState.playerTurn = false;
+                
+                if (winner === 'player') {
+                    modalTitle.textContent = "Vitória!";
+                    modalMessage.textContent = "Parabéns! Você afundou toda a frota inimiga!";
+                } else {
+                    modalTitle.textContent = "Derrota!";
+                    modalMessage.textContent = "O computador afundou todos os seus navios. Tente novamente!";
+                }
+                
+                gameOverModal.style.display = 'flex';
+            }
+
+            // Reiniciar o jogo
+            function resetGame() {
+                gameState = {
+                    playerShips: [],
+                    computerShips: [],
+                    playerHits: [],
+                    playerMisses: [],
+                    computerHits: [],
+                    computerMisses: [],
+                    gameStarted: false,
+                    playerTurn: true,
+                    gameOver: false
+                };
+                
+                createGrids();
+                updateShipsInfo();
+                
+                startBtn.disabled = false;
+                resetBtn.disabled = true;
+                autoPlaceBtn.disabled = false;
+                
+                gameStatus.textContent = "Clique em 'Iniciar Jogo' para começar";
+                gameOverModal.style.display = 'none';
+            }
+
+            // Event Listeners
+            startBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetGame);
+            playAgainBtn.addEventListener('click', resetGame);
+            
+            autoPlaceBtn.addEventListener('click', () => {
+                if (gameState.gameStarted) return;
+                
+                // Limpar navios existentes
+                const playerShipCells = playerGrid.querySelectorAll('.cell.ship');
+                playerShipCells.forEach(cell => {
+                    cell.classList.remove('ship');
+                    delete cell.dataset.ship;
+                });
+                
+                // Posicionar navios automaticamente
+                gameState.playerShips = autoPlaceShips('player', true);
+                gameStatus.textContent = "Navios posicionados! Clique em 'Iniciar Jogo'";
+            });
+
+            // Inicializar o jogo
+            initGame();
+        });
+    </script>
+</body>
+</html>
